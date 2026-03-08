@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>学信网</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <style>
+        :root {
+            --chsi-green: #12b794; 
+            --chsi-cyan: #00c2b3;  
+            --chsi-blue: #3296fa;  
+            --bg-gray: #f7f8fa;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg-gray); -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; user-select: none; }
+        
+        /* 编辑模式视觉反馈 */
+        .edit-mode [contenteditable="true"] { outline: 1px dashed #ff4444 !important; background: rgba(255,68,68,0.1) !important; cursor: text; }
+        .edit-mode .draggable { outline: 1px dotted #3296fa; position: relative; }
+        .edit-mode img { cursor: pointer; border: 2px dashed #ff4444 !important; box-shadow: 0 0 10px rgba(255,68,68,0.3); }
+
+        /* 隐藏触发器 (位于左上角) */
+        #hidden-edit-trigger { position: fixed; top: 0; left: 0; width: 50px; height: 50px; z-index: 9999; background: transparent; }
+        #image-uploader { display: none; }
+
+        /* 页面基础布局 */
+        .page { display: none; height: 100vh; overflow-y: auto; padding-bottom: calc(75px + env(safe-area-inset-bottom)); box-sizing: border-box; background: var(--bg-gray); -webkit-overflow-scrolling: touch; }
+        .page.active { display: block; }
+        .page-no-tab { padding-bottom: env(safe-area-inset-bottom); }
+        
+        .chsi-header { background: white; text-align: center; font-weight: 500; font-size: 17px; padding: 12px 16px; border-bottom: 1px solid #eee; position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center;}
+        .green-header { background: var(--chsi-green); color: white; padding: 12px 16px; display: flex; align-items: center; position: sticky; top: 0; z-index: 10; font-size: 17px; font-weight: 500;}
+        
+        ::-webkit-scrollbar { display: none; }
+
+        /* 图标样式模拟 */
+        .icon-circle { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; color: white; font-size: 20px; }
+        .nav-item.active { color: var(--chsi-cyan); }
+    </style>
+</head>
+<body>
+
+<input type="file" id="image-uploader" accept="image/*">
+<div id="hidden-edit-trigger"></div>
+
+<div id="app">
+    
+    <div id="page-home" class="page active">
+        <div class="chsi-header">
+            <span class="w-8"></span>
+            <span contenteditable="false">学信网</span>
+            <span class="w-8 text-right text-xl">≡</span>
+        </div>
+        
+        <div class="p-4 bg-white mt-2">
+            <h3 class="font-bold mb-5 text-[17px]" contenteditable="false">学籍学历学位</h3>
+            <div class="grid grid-cols-4 gap-y-6 text-[11px] text-center sortable-area">
+                <div class="draggable" onclick="navigateTo('page-archive')">
+                    <div class="icon-circle bg-[#e0f2f1] text-[#12b794]">📄</div>
+                    <div contenteditable="false">学籍查询</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e0f2f1] text-[#12b794]">✅</div>
+                    <div contenteditable="false">学籍验证</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e3f2fd] text-[#3296fa]">🎓</div>
+                    <div contenteditable="false">学历查询</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e3f2fd] text-[#3296fa]">📜</div>
+                    <div contenteditable="false">学历验证</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e3f2fd] text-[#3296fa]">🛡️</div>
+                    <div contenteditable="false">学历认证</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e8eaf6] text-[#3f51b5]">🏛️</div>
+                    <div contenteditable="false">学位查询</div>
+                </div>
+                <div class="draggable" onclick="showError()">
+                    <div class="icon-circle bg-[#e8eaf6] text-[#3f51b5]">🏅</div>
+                    <div contenteditable="false">学位验证</div>
+                </div>
+            </div>
+            <div class="mt-6 rounded-xl overflow-hidden draggable">
+                <img src="https://via.placeholder.com/800x200/e6f7f0/12b794?text=在线考试系统" class="w-full h-20 object-cover">
+            </div>
+        </div>
+
+        <div class="p-4 bg-white mt-2">
+            <h3 class="font-bold mb-5 text-[17px]" contenteditable="false">出国教育背景信息服务</h3>
+            <div class="grid grid-cols-4 gap-y-6 text-[11px] text-center sortable-area">
+                <div class="draggable" onclick="showError()"><div class="icon-circle bg-[#e0f7fa] text-[#00bcd4]">🏫</div><div contenteditable="false">中等学历</div></div>
+                <div class="draggable" onclick="showError()"><div class="icon-circle bg-[#e3f2fd] text-[#3296fa]">📊</div><div contenteditable="false">高考成绩</div></div>
+                <div class="draggable" onclick="showError()"><div class="icon-circle bg-[#e3f2fd] text-[#3296fa]">📝</div><div contenteditable="false">成绩单</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-news" class="page">
+        <div class="chsi-header"><span class="w-8"></span><span contenteditable="false">新闻</span><span class="w-8"></span></div>
+        <div class="bg-white divide-y sortable-area">
+            <div class="p-4 draggable">
+                <div class="text-[15px] text-gray-800 leading-snug" contenteditable="false">浙江 2026 三位一体招生开启！报考要点速览</div>
+                <div class="text-gray-400 text-xs mt-2" contenteditable="false">03-05 15:13:00</div>
+            </div>
+            <div class="p-4 draggable">
+                <div class="text-[15px] text-gray-800 leading-snug" contenteditable="false">2026 年对调剂考生的基本要求</div>
+                <div class="text-gray-400 text-xs mt-2" contenteditable="false">02-28 15:04:00</div>
+            </div>
+            <div class="p-4 draggable">
+                <div class="text-[15px] text-gray-800 leading-snug" contenteditable="false">教育部部署 2026 年全国硕士研究生招生复试录取工作</div>
+                <div class="text-gray-400 text-xs mt-2" contenteditable="false">02-28 10:38:00</div>
+            </div>
+            <div class="p-4 draggable">
+                <div class="text-[15px] text-gray-800 leading-snug" contenteditable="false">关于湖北省 2026 年全国硕士研究生招生考试初试成绩公布</div>
+                <div class="text-gray-400 text-xs mt-2" contenteditable="false">02-26 19:52:00</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-profile" class="page">
+        <div class="chsi-header justify-center"><span contenteditable="false">我的</span></div>
+        <div class="bg-white p-5 flex items-center mb-3 mt-2 relative draggable">
+            <img src="https://via.placeholder.com/150/b0bec5/ffffff?text=头像" class="w-16 h-16 rounded-full mr-4 object-cover">
+            <div>
+                <div class="font-bold text-xl mb-1 text-gray-800" contenteditable="false">夏瑞</div>
+                <div class="text-gray-500 text-sm" contenteditable="false">130******63</div>
+            </div>
+            <div class="absolute right-5 border border-[#00c2b3] px-2 py-0.5 rounded bg-[#e6f9f7] text-[#00c2b3] text-[10px]" contenteditable="false">已实人验证</div>
+        </div>
+        <div class="bg-white divide-y">
+            <div class="p-4 flex justify-between draggable" onclick="showError()"><span>关于</span><span class="text-gray-300">〉</span></div>
+            <div class="p-4 flex justify-between draggable" onclick="showError()"><span>帮助中心</span><span class="text-gray-300">〉</span></div>
+            <div class="p-4 flex justify-between draggable text-orange-500" onclick="showError()"><span>注销账号</span></div>
+            <div class="p-8 text-center text-gray-800 text-lg draggable" onclick="showError()" contenteditable="false">退出登录</div>
+        </div>
+    </div>
+
+    <div id="page-archive" class="page page-no-tab">
+        <div class="green-header">
+            <span onclick="navigateTo('page-home')" class="w-10 text-xl">〈</span>
+            <span class="flex-1 text-center font-bold" contenteditable="false">学信档案</span>
+            <span class="w-10 text-right text-xl">×</span>
+        </div>
+        <div class="p-3 sortable-area">
+            <div class="bg-white rounded-xl p-4 mb-3 flex justify-between items-center shadow-sm draggable">
+                <div>
+                    <div class="font-bold text-base" contenteditable="false">院校满意度</div>
+                    <div class="text-xs text-gray-500" contenteditable="false">南昌工学院-视觉传达设计</div>
+                </div>
+                <button class="bg-[#12b794] text-white text-xs px-4 py-1.5 rounded-full" contenteditable="false">去评价</button>
+            </div>
+            <div class="bg-white rounded-xl p-6 grid grid-cols-3 gap-y-10 text-center text-xs">
+                <div class="draggable" onclick="navigateTo('page-hiedu')"><div class="text-3xl mb-2">🎓</div><div contenteditable="false">高等教育信息</div></div>
+                <div class="draggable" onclick="showError()"><div class="text-3xl mb-2">🛡️</div><div contenteditable="false">在线验证报告</div></div>
+                <div class="draggable" onclick="showError()"><div class="text-3xl mb-2">📄</div><div contenteditable="false">学历学位认证</div></div>
+                <div class="draggable" onclick="showError()"><div class="text-3xl mb-2">🌍</div><div contenteditable="false">出国报告</div></div>
+                <div class="draggable" onclick="showError()"><div class="text-3xl mb-2">📷</div><div contenteditable="false">图像校对</div></div>
+                <div class="draggable" onclick="showError()"><div class="text-3xl mb-2">💼</div><div contenteditable="false">就业</div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-hiedu" class="page page-no-tab">
+        <div class="green-header">
+            <span onclick="navigateTo('page-archive')" class="w-10 text-xl">〈</span>
+            <span class="flex-1 text-center font-bold" contenteditable="false">高等教育信息</span>
+            <span class="w-10 text-right text-xl">×</span>
+        </div>
+        <div class="p-4 sortable-area">
+            <div class="mb-6 draggable">
+                <div class="text-gray-500 text-sm mb-2" contenteditable="false">学籍信息 (1)</div>
+                <div class="bg-[#12b794] text-white p-5 rounded-xl shadow-lg relative" onclick="navigateTo('page-detail')">
+                    <div class="text-[18px] font-bold mb-1" contenteditable="false">南昌工学院</div>
+                    <div class="text-[13px] opacity-90" contenteditable="false">视觉传达设计 | 普通全日制</div>
+                    <div class="absolute right-4 top-5 bg-white/20 px-2.5 py-0.5 rounded-full text-xs" contenteditable="false">本科</div>
+                </div>
+            </div>
+            <div class="mb-6 draggable">
+                <div class="text-gray-500 text-sm mb-2" contenteditable="false">学历信息 (1)</div>
+                <div class="bg-[#3b82f6] text-white p-5 rounded-xl shadow-lg relative">
+                    <div class="text-[18px] font-bold mb-1" contenteditable="false">南昌工学院</div>
+                    <div class="text-[13px] opacity-90" contenteditable="false">视觉传达设计 | 普通全日制</div>
+                    <div class="absolute right-4 top-5 bg-white/20 px-2.5 py-0.5 rounded-full text-xs" contenteditable="false">本科</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-detail" class="page page-no-tab">
+        <div class="green-header">
+            <span onclick="navigateTo('page-hiedu')" class="w-10 text-xl">〈</span>
+            <span class="flex-1"></span>
+            <span class="w-10 text-right text-xl">×</span>
+        </div>
+        <div class="bg-[#12b794] px-4 pt-4 pb-8 text-white relative">
+            <div class="flex mb-6">
+                <div class="flex space-x-3 mr-5">
+                    <div class="text-center">
+                        <img src="https://via.placeholder.com/80x110?text=录取" class="w-[64px] h-[86px] rounded border-2 border-white/50 object-cover">
+                        <span class="text-[10px] block mt-1 opacity-80" contenteditable="false">录取照片</span>
+                    </div>
+                    <div class="text-center">
+                        <img src="https://via.placeholder.com/80x110?text=学历" class="w-[64px] h-[86px] rounded border-2 border-white/50 object-cover">
+                        <span class="text-[10px] block mt-1 opacity-80" contenteditable="false">学历照片</span>
+                    </div>
+                </div>
+                <div class="pt-2">
+                    <div class="text-[22px] font-bold mb-1.5" contenteditable="false">夏瑞</div>
+                    <div class="text-[14px] opacity-90" contenteditable="false">男 2001年12月06日</div>
+                </div>
+            </div>
+            <div class="border-t border-white/20 pt-5 relative">
+                <div class="text-[20px] font-bold mb-1" contenteditable="false">南昌工学院</div>
+                <div class="text-[13px] opacity-90" contenteditable="false">视觉传达设计 | 普通全日制</div>
+                <div class="absolute right-0 top-5 bg-white/20 px-3 py-1 rounded-full text-xs" contenteditable="false">本科</div>
+            </div>
+        </div>
+        
+        <div class="bg-white p-4 divide-y text-[15px] sortable-area">
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">民族</span><span class="flex-1 text-gray-800" contenteditable="false">汉族</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">证件号码</span><span class="flex-1 text-gray-800 font-mono" contenteditable="false">320724200112063031</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">学制</span><span class="flex-1 text-gray-800" contenteditable="false">4 年</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">学历类别</span><span class="flex-1 text-gray-800" contenteditable="false">普通高等教育</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">分院</span><span class="flex-1 text-gray-800" contenteditable="false">艺术与传媒设计学院</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">系所</span><span class="flex-1 text-gray-800" contenteditable="false">--</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">班级</span><span class="flex-1 text-gray-800" contenteditable="false">传设A2133班</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">学号</span><span class="flex-1 text-gray-800 font-mono" contenteditable="false">21051130302</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">入学日期</span><span class="flex-1 text-gray-800 font-mono" contenteditable="false">2021年09月01日</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">学籍状态</span><span class="text-[#12b794] font-bold flex-1" contenteditable="false">不在籍（毕业）</span></div>
+            <div class="py-4 flex draggable"><span class="text-gray-500 w-28">离校日期</span><span class="flex-1 text-gray-800 font-mono" contenteditable="false">2025年06月10日</span></div>
+        </div>
+        
+        <div class="p-6 pb-12"><button class="w-full bg-[#12b794] text-white py-4 rounded-xl font-bold text-lg shadow-lg" onclick="showError()" contenteditable="false">查看验证报告</button></div>
+    </div>
+
+    <div id="main-nav" class="fixed bottom-0 left-0 w-full bg-white border-t flex justify-around items-center pt-2 pb-safe h-16 z-50">
+        <div onclick="navigateTo('page-home')" class="flex flex-col items-center nav-item active" id="nav-home"><span class="text-2xl">🏠</span><span class="text-[10px] mt-1">首页</span></div>
+        <div onclick="navigateTo('page-news')" class="flex flex-col items-center nav-item" id="nav-news"><span class="text-2xl">📰</span><span class="text-[10px] mt-1">新闻</span></div>
+        <div onclick="navigateTo('page-profile')" class="flex flex-col items-center nav-item" id="nav-profile"><span class="text-2xl">👤</span><span class="text-[10px] mt-1">我的</span></div>
+    </div>
+</div>
+
+<script>
+    let isEditMode = false;
+    let sortables = [];
+    let activeImgElement = null;
+
+    // 页面导航
+    function navigateTo(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        const nav = document.getElementById('main-nav');
+        // 只在三大主页显示底部导航
+        nav.style.display = ['page-home','page-news','page-profile'].includes(id) ? 'flex' : 'none';
+        
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if(id.includes('home')) document.getElementById('nav-home').classList.add('active');
+        if(id.includes('news')) document.getElementById('nav-news').classList.add('active');
+        if(id.includes('profile')) document.getElementById('nav-profile').classList.add('active');
+    }
+
+    // 模拟弹窗
+    function showError() { if(!isEditMode) alert("当前访问人数较多，请稍后再试"); }
+
+    // 相册访问逻辑
+    const uploader = document.getElementById('image-uploader');
+    uploader.onchange = e => {
+        const file = e.target.files[0];
+        if(file && activeImgElement) {
+            const reader = new FileReader();
+            reader.onload = ev => { 
+                activeImgElement.src = ev.target.result; 
+                activeImgElement = null; 
+                uploader.value = ''; // 重置，允许重复选同一张图
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    // 开启/关闭修改模式
+    document.getElementById('hidden-edit-trigger').onclick = () => {
+        isEditMode = !isEditMode;
+        document.body.classList.toggle('edit-mode', isEditMode);
+        document.querySelectorAll('[contenteditable]').forEach(el => el.contentEditable = isEditMode);
+        
+        if(isEditMode) {
+            // 启用拖拽排序
+            document.querySelectorAll('.sortable-area').forEach(el => {
+                sortables.push(new Sortable(el, { animation: 150, handle: '.draggable', delay: 300, delayOnTouchOnly: true }));
+            });
+            // 绑定图片点击唤起相册
+            document.querySelectorAll('img').forEach(img => {
+                img.onclick = (e) => { 
+                    e.stopPropagation(); 
+                    activeImgElement = img; 
+                    uploader.click(); 
+                };
+            });
+            alert("🛠 修改模式开启：\n\n1. 直接点击文字进行编辑\n2. 直接点击图片/头像访问手机相册替换照片\n3. 长按模块可以上下拖动排序");
+        } else {
+            sortables.forEach(s => s.destroy());
+            sortables = [];
+            document.querySelectorAll('img').forEach(img => img.onclick = null);
+            alert("✅ 修改模式已关闭");
+        }
+    };
+
+    // 初始化显示首页
+    navigateTo('page-home');
+</script>
+</body>
+</html>
